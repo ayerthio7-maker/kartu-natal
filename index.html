@@ -62,12 +62,12 @@
       backdrop-filter: blur(4px);
     }
 
-    .envelope-wrapper {
-      position: relative;
-      width: 310px;
-      height: 210px;
-      cursor: pointer;
-      perspective: 1000px;
+   .envelope-wrapper.open .card {
+  transform: translateY(-135px);
+  height: 270px;
+  padding-top: 36px;
+  z-index: 20;
+}
     }
 
     .envelope {
