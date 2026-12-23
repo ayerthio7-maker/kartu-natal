@@ -19,11 +19,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       background: linear-gradient(160deg, var(--bg1), var(--bg2), var(--bg3));
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -31,7 +31,6 @@
       color: #fff;
     }
 
-    /* Langit berbintang + salju */
     canvas#sky {
       position: fixed;
       inset: 0;
@@ -45,29 +44,29 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 15px;
-      margin-top: 4vh;
+      gap: 16px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
+      margin-bottom: 58px;
     }
 
     .recipient-badge {
       font-size: 0.95rem;
       font-weight: 600;
-      letter-spacing: 0.5px;
-      background: rgba(255, 255, 255, 0.12);
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.14);
       padding: 6px 18px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       backdrop-filter: blur(4px);
     }
 
-   .envelope-wrapper.open .card {
-  transform: translateY(-135px);
-  height: 270px;
-  padding-top: 36px;
-  z-index: 20;
-}
+    .envelope-wrapper {
+      position: relative;
+      width: 310px;
+      height: 205px;
+      cursor: pointer;
+      perspective: 1000px;
     }
 
     .envelope {
@@ -78,31 +77,6 @@
       border-radius: 0 0 10px 10px;
       box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5);
     }
-
-    .card {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 10px;
-      height: 185px;
-      background: var(--paper);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 18px 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), height 0.8s ease;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .card h1 { font-size: 1.25rem; color: var(--red); }
-    .card p { font-size: 0.88rem; line-height: 1.5; color: #374151; }
-    .card .from { font-size: 0.8rem; font-weight: 600; color: #6b7280; margin-top: 4px; }
 
     .front { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
     .front::before {
@@ -137,7 +111,7 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 115px;
+      height: 112px;
       background: #dc2626;
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top;
@@ -147,7 +121,7 @@
 
     .seal {
       position: absolute;
-      top: 90px;
+      top: 88px;
       left: 50%;
       transform: translateX(-50%);
       width: 38px;
@@ -165,23 +139,109 @@
 
     .envelope-wrapper.open .top-flap { transform: rotateX(180deg); z-index: 1; }
     .envelope-wrapper.open .seal { opacity: 0; pointer-events: none; }
-    .envelope-wrapper.open .card { transform: translateY(-115px); height: 235px; z-index: 6; }
 
-    .hint { font-size: 0.85rem; opacity: 0.85; text-align: center; }
+    .hint { font-size: 0.85rem; opacity: 0.88; text-align: center; }
     .controls { display: flex; gap: 10px; }
 
     button {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       cursor: pointer;
       backdrop-filter: blur(4px);
     }
 
-    button:hover { background: rgba(255, 255, 255, 0.24); }
+    button:hover { background: rgba(255, 255, 255, 0.26); }
+
+    /* Modal Surat agar tidak terpotong di HP maupun laptop */
+    .letter-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 15, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .letter-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--paper);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(245, 197, 66, 0.55);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.35s ease;
+    }
+
+    .letter-backdrop.show .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-to {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 6px;
+    }
+
+    .letter-card h1 {
+      font-size: 1.35rem;
+      color: var(--red);
+      margin-bottom: 14px;
+    }
+
+    .letter-card p {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: #1f2937;
+      margin-bottom: 18px;
+    }
+
+    .letter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .from {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    .close-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: var(--red-dark); }
 
     /* SILUET KANDANG NATAL & 3 ORANG MAJUS */
     .nativity-container {
@@ -189,7 +249,7 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 260px;
+      height: 240px;
       z-index: 2;
       pointer-events: none;
       display: flex;
@@ -200,11 +260,11 @@
 
     .nativity-star {
       position: absolute;
-      bottom: 215px;
+      bottom: 198px;
       left: 50%;
       transform: translateX(-50%);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       background: radial-gradient(circle, #fff 22%, var(--gold) 62%, transparent 100%);
       clip-path: polygon(50% 0%, 58% 38%, 100% 50%, 58% 62%, 50% 100%, 42% 62%, 0% 50%, 42% 38%);
       animation: pulseStar 3s infinite ease-in-out;
@@ -216,25 +276,21 @@
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 170px;
-      height: 225px;
-      background: linear-gradient(to bottom, rgba(245, 197, 66, 0.26) 0%, rgba(245, 197, 66, 0.04) 75%, transparent 100%);
+      width: 165px;
+      height: 208px;
+      background: linear-gradient(to bottom, rgba(245, 197, 66, 0.25) 0%, rgba(245, 197, 66, 0.04) 75%, transparent 100%);
       clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
     }
 
     .nativity-svg {
       width: 100%;
       max-width: 720px;
-      height: 185px;
+      height: 175px;
       margin-bottom: -4px;
     }
 
     .manger-glow { animation: mangerPulse 2.5s infinite ease-in-out; }
-
-    /* Animasi 3 Orang Majus berjalan pelan menuju kandang */
-    .wisemen-group {
-      animation: walkToStable 22s linear infinite;
-    }
+    .wisemen-group { animation: walkToStable 22s linear infinite; }
 
     @keyframes walkToStable {
       0% { transform: translateX(-90px); opacity: 0; }
@@ -255,11 +311,14 @@
     }
 
     @media (max-width: 480px) {
-      .envelope-wrapper { width: 280px; height: 195px; }
-      .nativity-container { height: 210px; }
-      .nativity-svg { height: 135px; }
-      .nativity-star { bottom: 170px; width: 30px; height: 30px; }
-      .star-beam { height: 175px; width: 120px; }
+      .envelope-wrapper { width: 280px; height: 190px; }
+      .scene { margin-bottom: 92px; }
+      .nativity-container { height: 200px; }
+      .nativity-svg { height: 130px; }
+      .nativity-star { bottom: 162px; width: 30px; height: 30px; }
+      .star-beam { height: 168px; width: 120px; }
+      .letter-card { padding: 22px 18px; }
+      .letter-card p { font-size: 0.94rem; }
     }
   </style>
 </head>
@@ -273,26 +332,31 @@
       <div class="envelope">
         <div class="top-flap"></div>
         <div class="seal">★</div>
-
-        <article class="card">
-          <h1>Selamat Natal! 🎄</h1>
-          <p id="messageText">
-            Selamat Natal untuk semua, di manapun kalian berada. Natal selalu jadi momen buat berhenti sebentar, lihat ke belakang, dan bersyukur atas hal-hal yang sempat terlewat.
-          </p>
-          <div class="from" id="senderText">— Dengan hangat</div>
-        </article>
-
         <div class="front"></div>
         <div class="bottom-flap"></div>
       </div>
     </div>
 
-    <p class="hint" id="hint">Ketuk amplop untuk membuka kartu</p>
+    <p class="hint" id="hint">Ketuk amplop untuk membaca pesan Natal</p>
 
     <div class="controls">
       <button id="musicBtn" type="button">🔊 Putar Musik</button>
     </div>
   </main>
+
+  <div class="letter-backdrop" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <article class="letter-card">
+      <div class="letter-to" id="letterTo">Untuk: Semua Orang</div>
+      <h1 id="letterTitle">Selamat Natal 🎄</h1>
+      <p id="messageText">
+        Selamat Natal untuk semua, di manapun kalian berada. Natal selalu jadi momen buat berhenti sebentar, lihat ke belakang, dan bersyukur—buat orang-orang baik yang masih ada, buat kesehatan, buat hal-hal kecil yang bikin hidup terasa cukup. Semoga Natal ini bawa ketenangan dan tahun depan lebih baik. Merry Christmas.
+      </p>
+      <div class="letter-footer">
+        <div class="from" id="senderText">— Dengan hangat</div>
+        <button class="close-btn" id="closeLetterBtn" type="button">Tutup Kartu</button>
+      </div>
+    </article>
+  </div>
 
   <div class="nativity-container">
     <div class="nativity-star"></div>
@@ -307,27 +371,22 @@
         </radialGradient>
       </defs>
 
-      <!-- Tanah & bukit -->
       <circle class="manger-glow" cx="350" cy="158" r="46" fill="url(#mangerLight)" />
       <path d="M 0 194 Q 180 180, 350 176 Q 520 180, 700 194 L 700 200 L 0 200 Z" fill="#07121b" />
       <path d="M 0 186 Q 160 171, 350 169 Q 540 171, 700 186 L 700 200 L 0 200 Z" fill="#040a10" />
 
-      <!-- 3 Orang Majus berjalan dari kiri ke arah kandang -->
       <g class="wisemen-group" fill="#020508">
-        <!-- Majus 1 (paling depan, sedikit membungkuk membawa persembahan) -->
         <g transform="translate(115, 0)">
           <circle cx="0" cy="128" r="5" />
           <path d="M -3 133 L 5 133 L 9 175 L -7 175 Z" />
           <line x1="6" y1="138" x2="10" y2="175" stroke="#020508" stroke-width="1.8" />
         </g>
-        <!-- Majus 2 (tengah, bermahkota/serban lebih tinggi) -->
         <g transform="translate(82, 0)">
           <path d="M -4 123 L 0 118 L 4 123 Z" />
           <circle cx="0" cy="126" r="5" />
           <path d="M -4 132 L 5 132 L 8 176 L -8 176 Z" />
           <line x1="5" y1="142" x2="11" y2="139" stroke="#020508" stroke-width="2" />
         </g>
-        <!-- Majus 3 (belakang, membawa tongkat) -->
         <g transform="translate(48, 0)">
           <circle cx="0" cy="129" r="5" />
           <path d="M -4 134 L 4 134 L 7 177 L -8 177 Z" />
@@ -335,31 +394,26 @@
         </g>
       </g>
 
-      <!-- Kandang Domba (tengah) -->
       <g transform="translate(50, 0)">
         <path d="M 180 170 L 180 85 L 192 85 L 192 170 Z" fill="#03080c" />
         <path d="M 408 170 L 408 85 L 420 85 L 420 170 Z" fill="#03080c" />
         <path d="M 180 85 L 300 40 L 420 85 L 408 92 L 300 52 L 192 92 Z" fill="#03080c" />
         <path d="M 155 93 L 300 38 L 445 93 L 435 97 L 300 50 L 165 97 Z" fill="#020508" />
 
-        <!-- Domba-domba -->
         <path d="M 205 175 C 200 163, 210 150, 222 152 C 228 152, 235 158, 234 165 C 235 165, 238 163, 241 166 C 243 168, 242 173, 237 175 L 235 179 L 231 179 L 230 173 L 221 173 L 220 179 L 216 179 Z" fill="#03080c" />
         <path d="M 425 175 C 420 162, 432 151, 442 153 C 448 153, 455 159, 453 166 C 455 166, 458 164, 461 167 C 463 169, 462 174, 457 176 L 455 180 L 451 180 L 450 174 L 441 174 L 440 180 L 436 180 Z" fill="#03080c" />
 
-        <!-- Yusuf -->
         <g fill="#020508">
           <path d="M 326 172 L 324 140 C 324 125, 332 112, 342 105 C 347 101, 353 104, 354 110 C 352 118, 351 130, 350 145 C 350 155, 345 168, 343 172 Z" />
           <circle cx="338" cy="100" r="7" />
           <path d="M 324 172 L 324 95 Q 323 88, 317 89 Q 314 92, 317 95" stroke="#020508" stroke-width="2.2" fill="none" />
         </g>
 
-        <!-- Maria -->
         <g fill="#020508">
           <path d="M 252 172 C 255 158, 258 145, 264 135 C 268 128, 274 122, 277 122 C 281 123, 283 132, 282 145 C 281 155, 286 165, 286 172 Z" />
           <circle cx="274" cy="117" r="6" />
         </g>
 
-        <!-- Palungan & Bayi Yesus -->
         <polygon points="288,155 312,155 316,166 284,166" fill="#020508" />
         <line x1="290" y1="166" x2="284" y2="175" stroke="#020508" stroke-width="3" />
         <line x1="310" y1="166" x2="316" y2="175" stroke="#020508" stroke-width="3" />
@@ -374,20 +428,21 @@
   </audio>
 
   <script>
-    // 1. Nama penerima dari URL (?to=Nama)
     const params = new URLSearchParams(window.location.search);
     const namaRaw = params.get("to");
     const nama = namaRaw ? namaRaw.trim().replace(/[<>]/g, "") : "Semua Orang";
 
     const pesanUmum =
-      "Selamat Natal untuk semua, di manapun kalian berada. Natal selalu jadi momen buat berhenti sebentar, lihat ke belakang, dan bersyukur atas hal-hal yang sempat terlewat.";
+      "Selamat Natal untuk semua, di manapun kalian berada. Natal selalu jadi momen buat berhenti sebentar, lihat ke belakang, dan bersyukur—buat orang-orang baik yang masih ada, buat kesehatan, buat hal-hal kecil yang bikin hidup terasa cukup. Semoga Natal ini bawa ketenangan dan tahun depan lebih baik. Merry Christmas.";
 
     document.getElementById("badge").textContent = `Untuk: ${nama}`;
+    document.getElementById("letterTo").textContent = `Untuk: ${nama}`;
     document.getElementById("messageText").textContent = pesanUmum;
     document.getElementById("senderText").textContent = "— Dengan hangat";
 
-    // 2. Amplop & musik
     const envelope = document.getElementById("envelope");
+    const letterModal = document.getElementById("letterModal");
+    const closeLetterBtn = document.getElementById("closeLetterBtn");
     const hint = document.getElementById("hint");
     const bgMusic = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
@@ -406,11 +461,25 @@
       }).catch(() => {});
     }
 
-    envelope.addEventListener("click", () => {
-      const willOpen = !envelope.classList.contains("open");
-      envelope.classList.toggle("open");
-      hint.textContent = willOpen ? "Ketuk lagi untuk menutup amplop" : "Ketuk amplop untuk membuka kartu";
-      if (willOpen && !isPlaying) playMusic();
+    function openLetter() {
+      envelope.classList.add("open");
+      hint.textContent = "Kartu sedang terbuka";
+      if (!isPlaying) playMusic();
+      setTimeout(() => letterModal.classList.add("show"), 260);
+    }
+
+    function closeLetter() {
+      letterModal.classList.remove("show");
+      setTimeout(() => {
+        envelope.classList.remove("open");
+        hint.textContent = "Ketuk amplop untuk membaca pesan Natal";
+      }, 220);
+    }
+
+    envelope.addEventListener("click", openLetter);
+    closeLetterBtn.addEventListener("click", closeLetter);
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) closeLetter();
     });
 
     musicBtn.addEventListener("click", () => {
@@ -423,7 +492,6 @@
       updateMusicBtn();
     });
 
-    // 3. Langit berbintang + salju turun
     const canvas = document.getElementById("sky");
     const ctx = canvas.getContext("2d");
     let w, h, flakes, stars;
@@ -452,7 +520,6 @@
     function drawSky() {
       ctx.clearRect(0, 0, w, h);
 
-      // Gambar bintang berkelip
       for (const st of stars) {
         st.phase += st.speed;
         const alpha = 0.35 + 0.65 * Math.abs(Math.sin(st.phase));
@@ -462,7 +529,6 @@
         ctx.fill();
       }
 
-      // Gambar salju turun
       ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
       ctx.beginPath();
       for (const f of flakes) {
